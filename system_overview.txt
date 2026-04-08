@@ -1,0 +1,63 @@
+FLOOD DETECTION SYSTEM: TECHNICAL OVERVIEW
+==========================================
+
+1. SYSTEM ARCHITECTURE
+----------------------
+The system is an IoT-based Flood Monitoring Network designed to detect water levels in drainage channels and alert authorities of flood risks or device tampering. It consists of three main layers:
+
+1. Hardware Node ("The Turtle"): A battery-powered, waterproof sensor node.
+2. Cloud Backend (Supabase): A real-time database that ingests sensor data.
+3. Frontend Dashboard (React): A 3D geospatial interface for monitoring and analytics.
+
+
+2. HARDWARE OPERATION LOGIC
+---------------------------
+The node operates on a Deep Sleep Cycle to conserve battery, running for only ~2 seconds every 15 minutes.
+
+A. WAKE-UP ROUTINE
+   - Boot & Self-Check: The ESP32 wakes up and immediately checks the MPU6050 Accelerometer.
+   - Anti-Tamper Check: It reads the X, Y, Z gravity vectors. If the device is tilted >35 degrees (e.g., washed away or stolen), it flags a "CRITICAL - MOVED" status.
+   - Safe Mode: If the MPU is disconnected, the system logs a warning but continues operation to ensure flood data is still sent.
+
+B. SENSING PHASE
+   - Ultrasonic Measurement: The JSN-SR04T-v3.0 sensor (Industrial grade, waterproof) sends a 0x55 trigger command.
+   - It measures the time-of-flight of sound waves to the water surface.
+   - Filtering: It takes 5 consecutive samples and averages them to reject noise (e.g., splashing water).
+   - Calculation: Water Level = Pipe Height (193cm) - Distance Measured.
+
+C. DATA TRANSMISSION
+   - WiFi Connection: The device connects to the local network using a static configuration for speed.
+   - Payload Dispatch: A JSON packet is sent to the Supabase REST API:
+     {
+       "node_id": "s-1768407271631",
+       "water_level": 45.2,
+       "battery_level": 98.5,
+       "status": "OK"
+     }
+   - Deep Sleep: Once the HTTP 201 (Created) response is received, the device turns off all peripherals and enters ultra-low-power sleep mode for 15 minutes.
+
+
+3. WEB PLATFORM & ANALYTICS
+---------------------------
+The application is a React (Vite) single-page application (SPA) optimized for situational awareness.
+
+- Real-time Mapping: Uses MapLibre GL JS to render a 3D view of sensor locations.
+  * Color Coding: Pegs change color (Green/Yellow/Red) based on live water levels.
+  * Pulse Animation: Critical sensors emit a visual "ping" on the map.
+
+- Analytics Engine:
+  * Historical data is visualized using Recharts.
+  * The system tracks battery drainage trends to predict maintenance cycles.
+  * Weather Integration: Checks Open-Meteo API to correlate rain forecasts with rising water levels.
+
+
+4. KEY TECHNICAL SPECIFICATIONS
+-------------------------------
+- Microcontroller: ESP32-WROOM-32 (Dual Core 240MHz)
+- Distance Sensor: JSN-SR04T-v3.0 (Mode 2: Serial, Blind Zone 20cm)
+- Gyroscope:       MPU6050 (I2C Address 0x68)
+- Power:           3.7V Li-Ion -> XL6009 Boost -> 5V
+- Database:        PostgreSQL (via Supabase)
+- Frontend:        React 19 + TypeScript + MapLibre
+
+(See flood_sensor_wiring.png for the schematic)

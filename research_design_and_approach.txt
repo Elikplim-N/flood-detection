@@ -1,0 +1,151 @@
+Research Design and Approach
+
+1. Type of research
+The research falls under **Applied Research**, specifically utilizing a **Design Science Research (DSR)** methodology.
+   - Applied Research: The goal is to solve a specific, practical problem (flood monitoring and early warning) rather than focusing solely on theoretical knowledge.
+   - Design Science: It involves the creation and evaluation of an artifact (the IoT Flood Detection System) to address an identified need.
+
+2. Justification for the chosen approach
+   - Practicality: Developing a functional prototype allows for real-world testing and validation of flood detection feasibility using low-cost sensors.
+   - Iterative Improvement: The Design Science approach supports the continuous refinement of hardware and software based on performance feedback.
+   - Scalability: Applied research facilitates assessing how the system can be scaled from a single node to a sensor network.
+
+System Overview and Architecture
+
+1. High-level description of the proposed IoT-based flood early warning system
+The system is an end-to-end IoT solution designed to monitor real-time water levels at critical locations. It consists of distributed sensor nodes using ESP32 microcontrollers that capture water level and battery status. These nodes transmit data via WiFi to a cloud-based backend (Supabase). A web-based dashboard (React Application) retrieves this data to provide visualization through interactive maps and charts, and generates alerts when water levels breach safe thresholds.
+
+2. Architectural layers
+   - Sensing Layer: Consists of the physical hardware sensors (Ultrasonic/Water Level sensors) and ESP32 microcontrollers responsible for data acquisition.
+   - Communication Layer: Handles data transmission from the sensor nodes to the cloud server using standard communication protocols (HTTP/REST over WiFi 802.11).
+   - Processing Layer: The cloud backend (Supabase) acts as the data aggregator, performing storage, filtering, and initial processing of incoming JSON payloads.
+   - Application Layer: The user interface (Frontend) built with React, TypeScript, and MapLibre, where data is visualized and accessible to end-users.
+
+System Requirements Specification
+
+1. Functional requirements
+   - The system must capture water level data at defined intervals (e.g., every 5 seconds).
+   - The system must transmit data to the central database reliably.
+   - The dashboard must display real-time sensor locations on a map.
+   - The system must visualize historical data trends using charts.
+   - The system must generate visual indicators (alerts) when water levels exceed defined thresholds.
+
+2. Non-functional requirements
+   - Latency: Data transmission to visualization should occur with minimal delay (< 5 seconds).
+   - Availability: The system should operate 24/7 with high uptime.
+   - Usability: The interface should be intuitive for non-technical users.
+   - Scalability: The backend must support multiple sensor nodes simultaneously.
+   - Power Efficiency: Sensor nodes should operate efficiently to maximize battery life in remote deployments.
+
+Data Sources and Data Collection Methods
+
+1. IoT sensor data
+   - Water Level: Measured as a percentage or distance (cm) using ultrasonic or resistive sensors (simulated as 0-100% in firmware).
+   - Battery Level: Measured voltage/percentage to monitor device health.
+   - Device ID: Unique identifier (e.g., "SENSOR-001") for each node.
+
+2. Meteorological data sources
+   - (Optional Extension) Integration with external APIs (e.g., OpenWeatherMap) to correlate sensor readings with local rainfall data.
+
+3. Topographical and simulated datasets
+   - Geospatial Data: OpenStreetMap tiles utilized via MapLibre for accurate sensor placement visualization.
+   - Simulated Data: Random generation algorithms used during development to validate system responsiveness and UI handling of varying flood levels.
+
+IoT Hardware Design and Sensor Deployment Strategy
+
+1. Sensor selection and specifications
+   - Microcontroller: ESP32 Dev Module (Selected for built-in WiFi, Bluetooth, and low power consumption).
+   - Sensor Type: Ultrasonic Sensor (HC-SR04) for non-contact distance measurement, or robust industrial water level sensors.
+   - Power Source: Li-ion battery with solar panel charging circuit for autonomy.
+
+2. Deployment considerations and placement rationale
+   - Placement: Sensors should be mounted on bridges or poles above the water surface to prevent submersion damage (for ultrasonic types).
+   - Housing: IP67-rated waterproof enclosures to protect the ESP32 and battery from environmental elements.
+   - Connectivity: Locations must be within range of a WiFi network or cellular hotspot.
+
+Communication and Network Design
+
+1. Communication technologies used
+   - Primary Protocol: WiFi (IEEE 802.11 b/g/n) for connectivity to the internet.
+   - Application Protocol: HTTP/1.1 (POST requests) for sending JSON payloads to the REST API.
+   - Security: SSL/TLS encryption for secure data transmission to the Supabase endpoint.
+
+2. Data transmission workflow and reliability considerations
+   - Workflow:
+     1. Sensor wakes up/triggers loop.
+     2. Reads sensor value.
+     3. Connects to WiFi (reconnects if lost).
+     4. Formats data as JSON string.
+     5. Sends HTTP POST request to Cloud.
+     6. Enters sleep/delay mode.
+   - Reliability: The firmware includes error handling for HTTP response codes and automatic WiFi reconnection logic to ensure data continuity.
+
+Data Processing and Flood Prediction Methodology
+
+1. Data preprocessing and validation
+   - Input Validation: Firmware ensures values are within realistic sensor ranges (e.g., dismissing negative distances).
+   - Noise Filtering: Implementation of moving average filters on the microcontroller to smooth out wave fluctuations before transmission.
+
+2. Simulation environment and test scenarios
+   - Firmware Simulation: Random value generation (10-95%) is used to simulate rising and receding flood waters during the testing phase.
+   - Network Simulation: Testing system behavior under intermittent WiFi connectivity.
+
+3. Machine learning or predictive algorithms used
+   - Current Approach: Threshold-based algorithm (Green: Safe, Yellow: Warning, Red: Danger).
+   - Future Scope: Implementation of Linear Regression or Time Series Forecasting (ARIMA) on historical data to predict future water levels based on rate-of-rise.
+
+System Implementation Tools and Technologies
+
+1. Hardware platforms
+   - Espressif ESP32 (Microcontroller)
+   - Breadboard/PCB for prototyping
+   - Power Management Modules
+
+2. Software frameworks, programming languages, databases
+   - Firmware: C++ (Arduino Framework).
+   - Backend/Database: Supabase (PostgreSQL).
+   - Frontend: React.js, TypeScript, Vite.
+   - Visualization libraries: Recharts (for graphs), MapLibre GL (for mapping).
+   - Styling: CSS/Tailwind (if applicable).
+
+Alert Generation and User Interface Design
+
+1. Alert logic and trigger conditions
+   - Normal: Water Level < 50%
+   - Warning: 50% ≤ Water Level < 80%
+   - Critical: Water Level ≥ 80%
+   - Logic is implemented in the frontend application to visually highlight nodes in red/yellow status.
+
+2. Dashboard and mobile interface design principles
+   - Responsive Design: The web app adjusts layout for mobile and desktop screens.
+   - Map-Centric View: Immediate geographical context provided by the main dashboard map.
+   - Cards & Lists: Quick summary cards for active devices and health status.
+
+System Testing and Evaluation Framework
+
+1. Testing approach
+   - Unit Testing: Verifying individual components (e.g., API connection function, sensor reading function).
+   - Integration Testing: Ensuring the ESP32 speaks correctly to Supabase and Supabase updates the React frontend.
+   - System Testing: End-to-end validation from "water rise" to "dashboard alert".
+
+2. Performance metrics
+   - Accuracy: Deviation between sensor reading and actual water level.
+   - Latency: Time elapsed between data capture and dashboard update.
+   - Reliability: Percentage of successful data packets sent over a 24-hour period.
+
+Ethical Considerations
+
+1. Data privacy and consent
+   - The system is designed to monitor environmental variables, not individuals.
+   - Sensor locations are chosen to avoid surveillance of private properties.
+
+2. Deployment ethics
+   - Environmental Impact: Ensuring batteries and electronics are disposed of or recycled properly to prevent e-waste.
+   - Community Trust: Engaging with local communities to explain the purpose of the installed devices.
+
+Limitations of the Methodology
+
+1. Methodological constraints and assumptions
+   - Dependency on Connectivity: The system assumes a stable internet connection (WiFi), which may fail during severe storms (primary limitation).
+   - Power Dependency: Relies on battery/solar; prolonged overcast weather could affect uptime.
+   - Sensor Accuracy: Ultrasonic sensors can be affected by heavy rain or debris reflecting sound waves falsely.

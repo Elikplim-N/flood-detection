@@ -1,0 +1,283 @@
+.map-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* Fill the container */
+    border-radius: 8px;
+    /* Optional rounded corners */
+    overflow: hidden;
+}
+
+.map {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+/* Customizing MapLibre Controls for Dark Theme */
+.maplibregl-ctrl-group {
+    background-color: var(--bg-secondary) !important;
+    border: 1px solid var(--bg-tertiary);
+}
+
+.maplibregl-ctrl-icon {
+    filter: invert(1);
+    /* Invert icons for dark mode if needed */
+}
+
+/* 3D Peg Marker Styles */
+.sensor-peg {
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    position: relative;
+    /* No background image anymore */
+}
+
+/* Search Overlay */
+.search-overlay {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    z-index: 100;
+    width: 300px;
+    font-family: 'Inter', sans-serif;
+}
+
+.search-box-wrapper {
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    height: 48px;
+    border: 1px solid var(--border-color);
+}
+
+.search-icon {
+    margin-right: 12px;
+    opacity: 0.5;
+}
+
+.search-box-wrapper input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    height: 100%;
+    font-size: 1rem;
+    color: var(--text-primary);
+    outline: none;
+}
+
+.clear-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+    padding: 0;
+}
+
+.search-results {
+    margin-top: 8px;
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+}
+
+.search-result-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.search-result-item:hover {
+    background: rgba(0, 0, 0, 0.05);
+    /* Hover state */
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-dot.safe {
+    background: #10b981;
+}
+
+.status-dot.warning {
+    background: #f59e0b;
+}
+
+.status-dot.critical {
+    background: #ef4444;
+}
+
+.result-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.result-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.result-loc {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.style-toggle-btn {
+    position: absolute;
+    top: 88px;
+    /* Below search bar */
+    left: 24px;
+    z-index: 100;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.style-toggle-btn:hover {
+    background: var(--bg-secondary);
+    transform: translateY(-1px);
+}
+
+/* Hover Effect: Bounce */
+.sensor-peg:hover .pin-wrap {
+    transform: translateY(-8px);
+}
+
+.pin-wrap {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+.pin-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Pin Colors */
+.sensor-peg.safe .pin-svg {
+    fill: var(--success);
+}
+
+.sensor-peg.warning .pin-svg {
+    fill: var(--warning);
+}
+
+.sensor-peg.critical .pin-svg {
+    fill: var(--danger);
+}
+
+/* Icon inside the pin */
+.pin-icon {
+    position: absolute;
+    top: 35%;
+    /* Adjust based on pin shape heart */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 16px;
+    height: 16px;
+    color: white;
+    /* Icons are white on colored pins */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+/* Critical Animation Pulse */
+.sensor-peg.critical .pin-wrap {
+    animation: pulse-jump 2s infinite;
+}
+
+@keyframes pulse-jump {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+/* Rings Animation for Critical Status */
+.rings {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) rotateX(60deg);
+    width: 80px;
+    height: 80px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.rings::before,
+.rings::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 4px solid rgba(239, 68, 68, 0.8);
+    opacity: 0;
+    animation: ripple 2s ease-out infinite;
+}
+
+.rings::after {
+    animation-delay: 1s;
+}
+
+@keyframes ripple {
+    0% {
+        width: 10px;
+        height: 10px;
+        opacity: 1;
+        border-width: 4px;
+    }
+
+    100% {
+        width: 80px;
+        height: 80px;
+        opacity: 0;
+        border-width: 0px;
+    }
+}
