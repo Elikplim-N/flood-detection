@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './Map.css';
@@ -140,17 +140,14 @@ export default function Map3D({ theme, sensors, onSensorSelect }: Map3DProps) {
 
         map.current = new maplibregl.Map({
             container: mapContainer.current,
-            // Revert to Clean Vector Style (Voyager)
-            // This matches the "Proemion" aesthetic better than raw OSM
             style: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
             center: [lng, lat],
             zoom: zoom,
-            maxZoom: 24, // Allow deep zooming (User requested "5x" essentially)
+            maxZoom: 20,
             minZoom: 10,
-            pitch: 60, // 3D Isometric View (User explicitly requested "no top view")
+            pitch: 60,
             bearing: -20,
-            antialias: true
-        });
+        } as maplibregl.MapOptions);
 
         // Simple Navigation: Just Zoom (+/-) and Rotation reset. 
         // User found the complex visualizePitch compass "tricky".

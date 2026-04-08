@@ -168,7 +168,7 @@ function App() {
           if (rawStatus.includes("MOVED") || rawStatus.includes("CRITICAL")) {
             newStatus = 'critical';
             msg = "⚠️ Device Displaced / Tilted";
-            addReport('Security Alert', `Sensor ${sensor.label} has been moved or tilted!`, 'error');
+            addReport('Security Alert', `Sensor ${sensor.label} has been moved or tilted!`, 'critical');
           } else {
             if (newLevel > 50) newStatus = 'warning';
             if (newLevel > 80) newStatus = 'critical';
